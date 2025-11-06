@@ -1,0 +1,37 @@
+server:
+  port: 8899
+
+spring:
+  # 禁用数据库自动配置
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+
+# 微信公众号配置
+wechat:
+  app-id: wx03710e79f74fab07  # 请替换为你的真实AppID
+  app-secret: 1c3addc98468a4a40f4219144a7204c9  # 请替换为你的真实AppSecret
+  redirect-uri: http://114.67.236.202/wechat/callback
+  token: liuq1016  # 微信公众号token，需要与微信后台配置一致
+  biz-id: ""  # 微信公众号的BizId，用于跳转到公众号页面
+  qr-code-url: "https://mp.weixin.qq.com/mp/qrcode?scene=10000004&size=102"  # 公众号二维码URL
+  account-name: "企搭"  # 公众号名称
+
+# Keycloak配置
+keycloak:
+  realm: test1
+  auth-server-url: http://kc.it663.com:8090
+  resource: wechat_login
+  credentials:
+    secret: nxxW24pvDgjzcTOiYwLaJdy5JAwdcD08
+  use-resource-role-mappings: true
+  bearer-only: false
+
+logging:
+  level:
+    com.example: INFO
+    org.keycloak: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

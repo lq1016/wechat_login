@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Info</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .jump-to-section {
+            color: #007bff;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #f8f9fa;
+            color: #666;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #007bff;
+            background-color: white;
+        }
+
+        .sidebar {
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .sidebar-link {
+            display: block;
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 0;
+            border-left: 3px solid transparent;
+            padding-left: 12px;
+        }
+
+        .sidebar-link.active {
+            border-left-color: #007bff;
+            background-color: #f8f9fa;
+            margin-left: -12px;
+            padding-left: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .refresh-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .refresh-button:hover {
+            background-color: #0056b3;
+        }
+
+        .refresh-button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .refresh-icon {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.5s;
+        }
+
+        .refresh-icon.spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .button-container {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .container {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Personal Info</h1>
+            <p>Manage your basic information</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">General</h2>
+                    <a href="#general" class="jump-to-section">Jump to section</a>
+                </div>
+
+                <div id="user-form">
+                    <div class="loading" id="loading">
+                        Loading user information...
+                    </div>
+                    
+                    <div id="error-message" class="error" style="display: none;">
+                        Failed to load user information. Please try again.
+                    </div>
+
+                    <div id="user-info-form" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label" for="username">
+                                Username <span class="required">*</span>
+                            </label>
+                            <input type="text" id="username" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="email">
+                                Email <span class="required">*</span>
+                            </label>
+                            <input type="email" id="email" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="firstName">
+                                First name <span class="required">*</span>
+                            </label>
+                            <input type="text" id="firstName" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="lastName">
+                                Last name <span class="required">*</span>
+                            </label>
+                            <input type="text" id="lastName" class="form-input" readonly>
+                        </div>
+
+                        <div class="button-container">
+                            <button id="refresh-button" class="refresh-button" onclick="refreshPage()">
+                                <svg class="refresh-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"></path>
+                                </svg>
+                                刷新用户信息
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h3>Jump to section</h3>
+        <a href="#general" class="sidebar-link active">General</a>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const userInfoJson = /*[[${userInfo}]]*/ '';
+            const loading = document.getElementById('loading');
+            const errorMessage = document.getElementById('error-message');
+            const userInfoForm = document.getElementById('user-info-form');
+
+            try {
+                if (userInfoJson) {
+                    const userInfo = JSON.parse(userInfoJson);
+                    
+                    // 填充表单数据
+                    document.getElementById('username').value = userInfo.username || '';
+                    document.getElementById('email').value = userInfo.email || '';
+                    document.getElementById('firstName').value = userInfo.firstName || '';
+                    document.getElementById('lastName').value = userInfo.lastName || '';
+                    
+                    // 显示表单，隐藏加载状态
+                    loading.style.display = 'none';
+                    userInfoForm.style.display = 'block';
+                } else {
+                    throw new Error('No user information available');
+                }
+            } catch (error) {
+                console.error('Error parsing user info:', error);
+                loading.style.display = 'none';
+                errorMessage.style.display = 'block';
+            }
+        });
+
+        // 刷新页面
+        function refreshPage() {
+            window.location.reload();
+        }
+
+        // 平滑滚动到锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
